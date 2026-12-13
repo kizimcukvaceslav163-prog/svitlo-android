@@ -1,0 +1,47 @@
+name: Deliver signed test APK
+on:
+  push:
+    branches: [feature/pets-and-day-phases]
+    paths: ['.github/workflows/deliver-test-apk.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/pets-and-day-phases
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49178448906
+          name: 'Svitlo-Android-release'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/delivery
+      - name: Verify and publish pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk="$RUNNER_TEMP/delivery/Svitlo.apk"
+          test -s "$apk"
+          python3 - "$apk" <<'PY'
+          import sys,zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert z.testzip() is None
+              assert 'AndroidManifest.xml' in z.namelist()
+              paths=[f for f in z.namelist() if f.startswith('assets/pets/') and f.endswith('.png')]
+              assert len(paths)==40
+          PY
+          cp "$apk" "$RUNNER_TEMP/Svitlo-1.1.apk"
+          sha256sum "$RUNNER_TEMP/Svitlo-1.1.apk"
+          gh release create 'test-1.1-c8771af' "$RUNNER_TEMP/Svitlo-1.1.apk" --target 'c8771afa95ba9f91d2678937c2e0a178cf075daf' --prerelease --latest=false --title 'Svitlo Android 1.1 — test build' --notes 'Signed APK from successful Actions run 49178448906; test build, not a stable release.'
+          gh release view 'test-1.1-c8771af' --json url,assets,isPrerelease
+      - name: Remove one-time delivery workflow
+        run: |
+          git rm '.github/workflows/deliver-test-apk.yml'
+          git status --short
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore: remove one-time APK delivery workflow'
+          git push origin HEAD:refs/heads/feature/pets-and-day-phases
