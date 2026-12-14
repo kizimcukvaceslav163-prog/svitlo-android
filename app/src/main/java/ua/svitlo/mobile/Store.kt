@@ -18,22 +18,17 @@ import java.time.Instant
 import java.util.Locale
 
 val Context.prefs by preferencesDataStore("svitlo")
-data class Options(val region:Region,val group:String,val theme:String,val lang:String,val unlocked:Boolean,val lead:Int,val mode:String="auto",val pet:Pet=pets.first())
+data class Options(val region:Region,val group:String,val theme:String,val lang:String,val unlocked:Boolean,val lead:Int)
 fun Context.options()=prefs.data.map { p ->
     val region=regions.firstOrNull { it.id==p[stringPreferencesKey("region")] } ?: regions.first()
     val unlocked=p[booleanPreferencesKey("unlocked")]==true
     val default=if(resources.configuration.locales[0].language=="uk")"uk" else "en"
     val lang=p[stringPreferencesKey("lang")]?.takeIf { it=="en"||it=="uk"||it=="ru"&&unlocked } ?: default
-    Options(region,p[stringPreferencesKey("group."+region.id)].orEmpty(),themeSelection(p[stringPreferencesKey("theme")]),lang,unlocked,p[intPreferencesKey("lead")]?:30,
-        modeSelection(p[stringPreferencesKey("scene")],p[stringPreferencesKey("theme")]),petById(p[stringPreferencesKey("pet")]))
+    Options(region,p[stringPreferencesKey("group."+region.id)].orEmpty(),p[stringPreferencesKey("theme")]?:"Auto",lang,unlocked,p[intPreferencesKey("lead")]?:30)
 }
 suspend fun Context.initLanguage(){
     val default=if(resources.configuration.locales[0].language=="uk")"uk" else "en"
-    prefs.edit {
-        if(it[stringPreferencesKey("lang")]==null)it[stringPreferencesKey("lang")]=default
-        if(it[stringPreferencesKey("scene")]==null)it[stringPreferencesKey("scene")]=modeSelection(null,it[stringPreferencesKey("theme")])
-        it[stringPreferencesKey("theme")]=themeSelection(it[stringPreferencesKey("theme")])
-    }
+    prefs.edit { if(it[stringPreferencesKey("lang")]==null)it[stringPreferencesKey("lang")]=default }
 }
 data class Snapshot(val schedule:Schedule=Schedule(),val saved:Long=0,val issue:String="Loading",val cached:Boolean=false)
 object Repository {
