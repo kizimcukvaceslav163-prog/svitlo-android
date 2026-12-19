@@ -152,6 +152,8 @@ private fun Screen(opt:Options){
     val c=LocalContext.current.applicationContext;val scope=rememberCoroutineScope()
     var picker by rememberSaveable{mutableStateOf("")}
     var query by rememberSaveable{mutableStateOf("")}
+    var showAddress by remember(opt.region.id){mutableStateOf(false)}
+    val addressClient=remember { AddressClient.configured(BuildConfig.ADDRESS_BASE_URL) }
     val taps=remember {ArrayDeque<Long>()}
     val change:(String,String)->Unit={k,v->scope.launch{c.prefs.edit{it[stringPreferencesKey(k)]=v}}}
     val groups=s.orderedGroups()
@@ -175,6 +177,15 @@ private fun Screen(opt:Options){
                     Text(l(key),Modifier.weight(1f));Text(value+"  ›",color=MaterialTheme.colorScheme.primary)
                 }
             }
+            if(addressClient!=null && opt.region.id in addressRegions){
+                TextButton(onClick={showAddress=true}){Text(l("AddressSearch"))}
+            }
+        }
+    }
+    if(showAddress && addressClient!=null){
+        AddressDialog(opt.region.id,l,addressClient,onDismiss={showAddress=false}) { group ->
+            change("group."+opt.region.id,group)
+            showAddress=false
         }
     }
     if(picker.isNotEmpty()){

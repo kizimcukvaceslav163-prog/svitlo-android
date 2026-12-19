@@ -2,7 +2,6 @@ package ua.svitlo.mobile
 
 enum class Format { Dtek, KolyV1, HalfHourString }
 data class Region(val id: String, val url: String, val name: String, val format: Format)
-// A future address-based selection can provide another schedule; this release uses groups only.
 val regions = listOf(
     Region("kyiv-region", "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/kyiv-region.json", "Region0", Format.Dtek),
     Region("kyiv", "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/kyiv.json", "Region1", Format.Dtek),
@@ -33,6 +32,17 @@ val words = mapOf(
     "region.chernivtsi" to listOf("Chernivtsi", "Чернівецька", "Черновицкая"),
     "SearchEmpty" to listOf("No matching regions", "Регіонів не знайдено", "Регионы не найдены"),
     "SearchRegion" to listOf("Search regions", "Пошук регіону", "Поиск региона"),
+    "AddressSearch" to listOf("Find group by address", "Знайти групу за адресою", "Найти группу по адресу"),
+    "AddressPlace" to listOf("City or settlement", "Населений пункт", "Населённый пункт"),
+    "AddressStreet" to listOf("Street", "Вулиця", "Улица"),
+    "AddressHouse" to listOf("House number", "Номер будинку", "Номер дома"),
+    "AddressFind" to listOf("Search", "Шукати", "Найти"),
+    "AddressNoResults" to listOf("No matching addresses", "Адрес не знайдено", "Адреса не найдены"),
+    "AddressNoGroup" to listOf("No confirmed group for this house.", "Для цього будинку немає підтвердженої групи.", "Для этого дома нет подтверждённой группы."),
+    "AddressMultiple" to listOf("There are several groups for this house. Choose only one you have confirmed.", "У будинку кілька груп. Виберіть лише ту, яку підтвердили.", "У дома несколько групп. Выберите только ту, которую подтвердили."),
+    "AddressUseGroup" to listOf("Use group {0}", "Вибрати групу {0}", "Выбрать группу {0}"),
+    "AddressUnavailable" to listOf("Address lookup is unavailable. You can still choose a group manually.", "Пошук за адресою недоступний. Групу можна вибрати вручну.", "Поиск по адресу недоступен. Группу можно выбрать вручную."),
+    "AddressPrivacy" to listOf("Search sends the entered address to the address provider. Only the group is saved here.", "Пошук надсилає введену адресу постачальнику даних. Тут зберігається лише група.", "Поиск отправляет введённый адрес поставщику данных. Здесь сохраняется только группа."),
     "Retry" to listOf("Retry", "Спробувати ще", "Попробовать ещё"),
     "RegionFailed" to listOf("Could not load this region’s schedule.", "Не вдалося завантажити графік регіону.", "Не удалось загрузить график региона."),
     "InvalidFeed" to listOf("Unexpected schedule format", "Невідомий формат графіка", "Неизвестный формат графика"),
