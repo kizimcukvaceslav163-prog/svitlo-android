@@ -89,6 +89,7 @@ val words = mapOf(
     "Possible" to listOf("Possible outage", "Можливе відключення", "Возможно отключение"),
     "Loading" to listOf("Loading schedule…", "Завантаження графіка…", "Загрузка графика…"),
     "NoCurrent" to listOf("No data for this time", "Немає даних на цей час", "Нет данных на это время"),
+    "GroupUnavailable" to listOf("No data for the selected group", "Немає даних для вибраної групи", "Нет данных для выбранной группы"),
     "OnNow" to listOf("Power on as scheduled", "За графіком світло є", "По графику свет есть"),
     "OffNow" to listOf("Scheduled outage", "За графіком відключення", "По графику отключение"),
     "NoSource" to listOf("Source unavailable", "Джерело недоступне", "Источник недоступен"),

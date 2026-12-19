@@ -9,8 +9,8 @@ android {
         applicationId 'ua.svitlo.mobile'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 4
+        versionName '1.3'
     }
     signingConfigs {
         if (System.getenv('KEYSTORE_FILE')) {

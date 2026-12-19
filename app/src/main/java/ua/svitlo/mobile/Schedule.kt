@@ -22,7 +22,7 @@ data class Schedule(
     var notice: String = "", var stamp: String = "", var problem: String = ""
 ) {
     fun slots(date: LocalDate, group: String) = days[date]?.get(group) ?: IntArray(48)
-    fun choose(saved: String) = saved.takeIf { it in groups } ?: orderedGroups().firstOrNull().orEmpty()
+    fun choose(saved: String) = saved.ifBlank { orderedGroups().firstOrNull().orEmpty() }
     fun orderedGroups() = groups.sortedBy { name -> Regex("""\d+""").replace(name){ it.value.padStart(12,'0') } }
 }
 
@@ -117,7 +117,10 @@ fun current(s:Schedule,group:String,at:Instant,l:Strings,issue:String=""):Curren
     val slots=s.slots(date,group)+s.slots(date.plusDays(1),group)
     val warning=issue.ifEmpty { s.problem }.ifEmpty { if(emergency.containsMatchIn(s.notice))"Regime" else "" }
     val state=if(warning.isEmpty())slots[pos] else 0
-    val title=l(warning.ifEmpty { listOf("NoCurrent","OnNow","OffNow","Possible")[state] })
+    val title=l(warning.ifEmpty {
+        if(group.isNotBlank() && group !in s.groups && state==0) "GroupUnavailable"
+        else listOf("NoCurrent","OnNow","OffNow","Possible")[state]
+    })
     var i=pos+1
     when(state){
         1 -> {while(i<96 && slots[i]==1)i++;if(i==96 || slots[i]==0)return Current(state,title,title)}

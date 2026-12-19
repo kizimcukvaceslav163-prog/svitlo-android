@@ -44,4 +44,26 @@ class ScheduleTest {
         assertTrue(night(Instant.parse("2026-12-11T22:00:00Z")))
         assertEquals(23,regions.size)
     }
+    @Test fun keepsSavedGroupWhenFeedOmitsIt(){
+        val s=Schedule()
+        s.groups.add("2.1")
+        s.days[date]=mapOf("2.1" to IntArray(48){if(it<2)1 else 2})
+        val time=date.atStartOfDay(kyiv).plusMinutes(15).toInstant()
+        val l=Strings("en")
+        val group=s.choose("4.1")
+        assertEquals("4.1",group)
+        assertEquals("2.1",s.choose(""))
+        assertTrue(s.slots(date,group).all{it==0})
+        val unavailable=current(s,group,time,l)
+        assertEquals(0,unavailable.state)
+        assertEquals(l("GroupUnavailable"),unavailable.title)
+        assertNull(unavailable.target)
+        assertEquals(l("NoSource"),current(s,group,time,l,"NoSource").title)
+        assertNotNull(current(s,"2.1",time,l).target)
+
+        s.groups.add(group)
+        s.days[date]=s.days.getValue(date)+(group to IntArray(48){if(it<2)2 else 1})
+        assertEquals(2,current(s,s.choose("4.1"),time,l).state)
+        assertEquals(date.atStartOfDay(kyiv).plusHours(1).toInstant(),current(s,group,time,l).target)
+    }
 }
